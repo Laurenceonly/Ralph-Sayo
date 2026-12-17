@@ -551,10 +551,25 @@ onBeforeUnmount(() => {
 
             <div class="contact-bottom">
               <div class="social-links-group">
-                <p class="mono muted social-links-label">
-                  Elsewhere
-                </p>
-                <a class="github-profile-link" href="https://github.com/Laurenceonly" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <div class="social-links-row">
+                  <a aria-label="GitHub" href="https://github.com/Laurenceonly" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 6 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.7.2 2.9.1 3.2.7.8 1.2 1.8 1.2 3.1 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/>
+                    </svg>
+                  </a>
+                  <a aria-label="Facebook" href="https://www.facebook.com/ralphsayo26/" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="#1877f2" aria-hidden="true">
+                      <path d="M24 12a12 12 0 1 0-13.9 11.85v-8.4H7V12h3.1V9.36c0-3 1.8-4.66 4.54-4.66 1.31 0 2.69.24 2.69.24v2.95h-1.52c-1.49 0-1.94.92-1.94 1.87V12h3.3l-.53 3.45h-2.77v8.4A12 12 0 0 0 24 12Z"/>
+                    </svg>
+                  </a>
+                  <a aria-label="Instagram" href="https://www.instagram.com/saintlaurenz26/" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2.2" aria-hidden="true">
+                      <rect x="2" y="2" width="20" height="20" rx="6"/>
+                      <circle cx="12" cy="12" r="4.6"/>
+                      <circle cx="18" cy="6" r="1.3" fill="#e1306c" stroke="none"/>
+                    </svg>
+                  </a>
+                </div>
               </div>
 
               <p>

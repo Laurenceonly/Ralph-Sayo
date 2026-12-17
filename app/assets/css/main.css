@@ -1128,11 +1128,23 @@ summary {
   order: 2;
 }
 
-.social-links-label {
-  margin: 0;
-  font-size: 13px;
-  letter-spacing: 0.1em;
+.social-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
 }
+
+.social-links-row a {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+
+.social-links-row svg { width: 40px; height: 40px; }
+.social-links-row a:hover svg { transform: translateY(-2px); }
+.social-links-row a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* ========================================
    FOOTER
@@ -2408,7 +2420,6 @@ body { font-size: var(--type-body); line-height: 1.6; }
 .contact-form-label,
 .form-submit,
 .form-status,
-.social-links-label,
 .text-link,
 .site-footer {
   font-size: var(--type-label);
