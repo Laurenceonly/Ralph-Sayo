@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { techIconUrl, techInitials } from '../techIcons'
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
-const contributionChartFailed = ref(false)
+const chartSource = ref('/images/github-activity.svg')
 const githubChartViewport = ref<HTMLElement | null>(null)
 let githubChartResizeObserver: ResizeObserver | undefined
 
@@ -70,52 +71,7 @@ const skillGroups = [
   },
 ]
 
-const activeSkillGroup = ref(0)
-const mobileToolkit = ref(false)
-let toolkitMedia: MediaQueryList | undefined
-function updateToolkitViewport() {
-  mobileToolkit.value = toolkitMedia?.matches ?? false
-}
-const toolkitKeyboardNavigation = ref(false)
-const skillTabLabels = ['Web', 'Mobile & AI', 'Tools']
-
-function selectSkillGroup(index: number, event: MouseEvent) {
-  toolkitKeyboardNavigation.value = event.detail === 0
-  activeSkillGroup.value = index
-}
-
-function handleSkillTabKey(event: KeyboardEvent, index: number) {
-  let nextIndex: number
-  switch (event.key) {
-    case 'ArrowRight': nextIndex = (index + 1) % skillGroups.length; break
-    case 'ArrowLeft': nextIndex = (index + skillGroups.length - 1) % skillGroups.length; break
-    case 'Home': nextIndex = 0; break
-    case 'End': nextIndex = skillGroups.length - 1; break
-    default: return
-  }
-  event.preventDefault()
-  toolkitKeyboardNavigation.value = true
-  activeSkillGroup.value = nextIndex
-  const tab = event.currentTarget as HTMLButtonElement
-  tab.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus()
-}
-
-const skillColors: Record<string, string> = {
-  HTML: '#e34f26', CSS: '#1572b6', JavaScript: '#d6b800', TypeScript: '#3178c6',
-  Bootstrap: '#7952b3', 'Tailwind CSS': '#06b6d4', 'Three.js': 'var(--text)', GSAP: '#88ce02',
-  Vite: '#a66bff', Vue: '#42b883', Nuxt: '#00b97d', React: '#27a9c6', 'Next.js': 'var(--text)',
-  PHP: '#8993be', Laravel: '#ff2d20', 'Node.js': '#5fa04e', MySQL: '#1685a9',
-  PostgreSQL: '#487ca8', MongoDB: '#47a248', Supabase: '#3ecf8e', Flutter: '#42a5f5',
-  'React Native': '#27a9c6', Capacitor: '#53b9ff', Dart: '#0175c2', Firebase: '#f5a800',
-  Python: '#4b8bbe', Flask: 'var(--text)', PyTorch: '#ee4c2c', Keras: '#d00000',
-  OpenCV: '#df5656', TensorFlow: '#ff8f00', Java: '#e07628',
-  Git: '#f05032', GitHub: 'var(--text)', 'VS Code': '#168bd2', Docker: '#2496ed',
-  Postman: '#ff6c37', Figma: '#a66bff', Vercel: 'var(--text)', 'Cisco Networking': '#049fd9',
-}
-
-/* ========================================
-  CERTIFICATIONS
-======================================== */
+const selectedSkill = ref(0)
 
 const certifications = [
   {
@@ -132,87 +88,6 @@ const certifications = [
 
 /* ========================================
   TECH STACK ICONS
-======================================== */
-
-const techIconBase = 'https://cdn.jsdelivr.net/npm/simple-icons@latest/icons'
-
-// Map each stack label to its Simple Icons slug.
-// No public brand mark for a tool? Leave it out — it falls back to initials.
-const techIconSlugs: Record<string, string> = {
-  Python: 'python',
-  Capacitor: 'capacitor',
-  Dart: 'dart',
-  'Tailwind CSS': 'tailwindcss',
-  'Three.js': 'threedotjs',
-  GSAP: 'gsap',
-  Vite: 'vite',
-  Supabase: 'supabase',
-  Flask: 'flask',
-  Vue: 'vuedotjs',
-  Nuxt: 'nuxtdotjs',
-  React: 'react',
-  'React Native': 'react',
-  'Next.js': 'nextdotjs',
-  'Node.js': 'nodedotjs',
-  TypeScript: 'typescript',
-  PostgreSQL: 'postgresql',
-  MongoDB: 'mongodb',
-  Keras: 'keras',
-  Docker: 'docker',
-  Vercel: 'vercel',
-  PyTorch: 'pytorch',
-  OpenCV: 'opencv',
-  TensorFlow: 'tensorflow',
-  Flutter: 'flutter',
-  Firebase: 'firebase',
-  Laravel: 'laravel',
-  PHP: 'php',
-  MySQL: 'mysql',
-  HTML: 'html5',
-  CSS: 'css',
-  JavaScript: 'javascript',
-  Bootstrap: 'bootstrap',
-  // Oracle doesn't license the Java coffee-cup mark for open reuse,
-  // so this uses OpenJDK's Duke mark instead — the accepted open substitute.
-  Java: 'openjdk',
-  Git: 'git',
-  GitHub: 'github',
-  Postman: 'postman',
-  Figma: 'figma',
-  'Cisco Networking': 'cisco',
-}
-
-function techIconUrl(tech: string) {
-  if (tech === 'VS Code') return 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-plain.svg'
-  const slug = techIconSlugs[tech]
-  return slug ? `${techIconBase}/${slug}.svg` : null
-}
-
-function techInitials(tech: string) {
-  return tech.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()
-}
-
-const brandIcons: Record<string, string> = {
-  HTML: 'html5', CSS: 'css3', JavaScript: 'javascript', TypeScript: 'typescript', Bootstrap: 'bootstrap',
-  'Tailwind CSS': 'tailwindcss', Vite: 'vitejs', Vue: 'vuejs', Nuxt: 'nuxtjs', React: 'react',
-  PHP: 'php', Laravel: 'laravel', 'Node.js': 'nodejs', MySQL: 'mysql', PostgreSQL: 'postgresql',
-  MongoDB: 'mongodb', Supabase: 'supabase', Flutter: 'flutter', 'React Native': 'react', Dart: 'dart',
-  Firebase: 'firebase', Python: 'python', PyTorch: 'pytorch', Keras: 'keras', OpenCV: 'opencv',
-  TensorFlow: 'tensorflow', Java: 'java', Git: 'git', 'VS Code': 'vscode',
-  Docker: 'docker', Postman: 'postman', Figma: 'figma',
-}
-const brokenBrandIcons = ref<Record<string, boolean>>({})
-function brandIconUrl(tech: string) {
-  const slug = brandIcons[tech]
-  return slug && !brokenBrandIcons.value[tech] ? `https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${slug}/${slug}-original.svg` : null
-}
-
-/* ========================================
-  SOCIAL / CONTACT LINKS
-======================================== */
-
-/* ========================================
-  CONTACT FORM — FORMSPREE
 ======================================== */
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xnpqwgor'
@@ -272,17 +147,13 @@ async function submitContactForm() {
 
 
 onMounted(() => {
-  toolkitMedia = window.matchMedia('(max-width: 720px)')
-  updateToolkitViewport()
-  toolkitMedia.addEventListener('change', updateToolkitViewport)
-  // Lazy hydration can attach listeners after an SSR icon has already failed.
-  for (const image of document.querySelectorAll<HTMLImageElement>('.toolkit-brand[data-skill]')) {
-    const skill = image.dataset.skill
-    if (skill && image.complete && image.naturalWidth === 0) brokenBrandIcons.value[skill] = true
-  }
-  const contributionImage = githubChartViewport.value?.querySelector<HTMLImageElement>('.github-chart')
-  if (contributionImage?.complete && contributionImage.naturalWidth === 0) contributionChartFailed.value = true
-  if (githubChartViewport.value && !contributionChartFailed.value) {
+  // Keep the local snapshot visible until a fresh chart is ready to paint.
+  const liveChart = new Image()
+  liveChart.src = 'https://ghchart.rshah.org/333333/Laurenceonly'
+  liveChart.decode().then(() => {
+    if (githubChartViewport.value) chartSource.value = liveChart.src
+  }).catch(() => { /* The snapshot also works offline. */ })
+  if (githubChartViewport.value) {
     githubChartResizeObserver = new ResizeObserver(showRecentGitHubActivity)
     githubChartResizeObserver.observe(githubChartViewport.value)
     showRecentGitHubActivity()
@@ -290,7 +161,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  toolkitMedia?.removeEventListener('change', updateToolkitViewport)
   githubChartResizeObserver?.disconnect()
 })
 </script>
@@ -306,52 +176,99 @@ onBeforeUnmount(() => {
         aria-labelledby="skills-title"
       >
         <div class="section-heading">
+          <p class="eyebrow">02 / Skills &amp; certifications</p>
           <div class="section-heading-bottom">
-            <h2 id="skills-title">Skills &amp; certifications.</h2>
+            <h2 id="skills-title">What I bring<br /><span class="muted">to the table.</span></h2>
             <p>Core toolkit across web, mobile, and AI — backed by certifications along the way.</p>
           </div>
         </div>
 
-        <div class="toolkit-categories" :class="{ 'toolkit-instant': toolkitKeyboardNavigation }">
-          <div class="toolkit-tabs" role="tablist" aria-label="Stack categories">
+        <div class="skill-explorer">
+          <div class="skill-menu">
+            <p class="eyebrow muted">
+              MY TOOLKIT
+            </p>
+
             <button
               v-for="(group, index) in skillGroups"
-              :id="`skill-tab-${index}`"
               :key="group.title"
-              class="toolkit-tab"
               type="button"
-              role="tab"
-              :aria-selected="activeSkillGroup === index"
-              :aria-controls="`skill-panel-${index}`"
-              :tabindex="activeSkillGroup === index ? 0 : -1"
-              @click="selectSkillGroup(index, $event)"
-              @keydown="handleSkillTabKey($event, index)"
-            >{{ skillTabLabels[index] }}</button>
-          </div>
-          <div class="toolkit-panels">
-            <div
-              v-for="(group, index) in skillGroups"
-              :id="`skill-panel-${index}`"
-              :key="group.title"
-              class="toolkit-panel"
-              :class="{ 'is-active': activeSkillGroup === index }"
-              :role="mobileToolkit ? 'tabpanel' : undefined"
-              :aria-labelledby="mobileToolkit ? `skill-tab-${index}` : undefined"
-              :aria-hidden="mobileToolkit ? activeSkillGroup !== index : undefined"
-              :inert="mobileToolkit && activeSkillGroup !== index"
-              :tabindex="mobileToolkit ? (activeSkillGroup === index ? 0 : -1) : undefined"
+              class="skill-option"
+              :class="{ 'is-active': selectedSkill === index }"
+              :aria-pressed="selectedSkill === index"
+              aria-controls="skill-panel"
+              @click="selectedSkill = index"
             >
-              <ul class="toolkit-grid" :aria-label="group.title">
-                <li v-for="skill in group.skills" :key="skill" class="toolkit-item" :class="{ 'toolkit-monochrome': ['GitHub', 'Vercel', 'Next.js', 'Three.js', 'Flask'].includes(skill) }">
-                  <div class="toolkit-button">
-                    <img v-if="brandIconUrl(skill)" class="toolkit-brand" :data-skill="skill" :src="brandIconUrl(skill)!" alt="" width="26" height="26" loading="lazy" decoding="async" @error="brokenBrandIcons[skill] = true" />
-                    <span v-else-if="techIconUrl(skill)" class="token-icon toolkit-icon" :style="{ '--tech-icon': `url('${techIconUrl(skill)}')`, '--skill-color': skillColors[skill] || 'var(--text)' }" aria-hidden="true" />
-                    <span v-else class="toolkit-icon toolkit-initial" aria-hidden="true">{{ techInitials(skill) }}</span>
-                    <span>{{ skill }}</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
+              <span class="mono">
+                {{ String(index + 1).padStart(2, '0') }}
+              </span>
+
+              <span>
+                {{ group.title }}
+              </span>
+
+              <span
+                class="skill-option-arrow"
+                aria-hidden="true"
+              >
+                ↗
+              </span>
+            </button>
+          </div>
+
+          <div
+            id="skill-panel"
+            class="skill-panel"
+            role="region"
+            aria-live="polite"
+            :aria-label="skillGroups[selectedSkill]?.title"
+          >
+              <div
+                v-for="(group, groupIndex) in skillGroups"
+                :key="group.title"
+                class="skill-panel-content"
+                :class="{ 'is-active': selectedSkill === groupIndex }"
+                :aria-hidden="selectedSkill !== groupIndex"
+                :inert="selectedSkill !== groupIndex"
+              >
+                <span
+                  class="skill-watermark"
+                  aria-hidden="true"
+                >
+                  {{ String(groupIndex + 1).padStart(2, '0') }}
+                </span>
+
+                <p class="eyebrow">
+                  CAPABILITIES / TOOLKIT
+                </p>
+
+                <h3>
+                  {{ group.title }}
+                </h3>
+
+                <p class="skill-description">
+                  {{ group.description }}
+                </p>
+
+                <ul
+                  class="skill-tokens"
+                  :aria-label="group.title"
+                >
+                  <li
+                    v-for="(skill, index) in group.skills"
+                    :key="skill"
+                    :style="{ '--token-index': index }"
+                  >
+                    <img v-if="techIconUrl(skill)" class="token-icon" :src="techIconUrl(skill)!" alt="" loading="lazy" decoding="async" />
+                    <span v-else class="token-icon token-icon-initial" aria-hidden="true">
+                      {{ techInitials(skill) }}
+                    </span>
+
+                    {{ skill }}
+                  </li>
+                </ul>
+              </div>
+
           </div>
         </div>
 
@@ -368,11 +285,7 @@ onBeforeUnmount(() => {
               :key="cert.title"
               class="credential-item"
             >
-              <span
-                class="token-icon credential-icon"
-                :style="{ '--tech-icon': `url('${techIconUrl('Cisco Networking')}')` }"
-                aria-hidden="true"
-              />
+              <img class="token-icon credential-icon" :src="techIconUrl('Cisco Networking')!" alt="" loading="lazy" decoding="async" />
 
               <div class="credential-text">
                 <p class="credential-title">
@@ -396,9 +309,10 @@ onBeforeUnmount(() => {
         aria-labelledby="experience-title"
       >
         <div class="section-heading">
+          <p class="eyebrow">03 / Background</p>
           <div class="section-heading-bottom">
             <h2 id="experience-title">
-              Experience &amp; education.
+              Experience<br /><span class="muted">&amp; education.</span>
             </h2>
             <p>Technical operations experience alongside my Information Technology degree.</p>
           </div>
@@ -439,6 +353,7 @@ onBeforeUnmount(() => {
       =================================== -->
 
       <section class="github-section page-width" aria-labelledby="github-title">
+        <p class="eyebrow">04 / Open source</p>
         <div class="github-panel">
           <div class="github-panel-heading">
             <div>
@@ -446,11 +361,10 @@ onBeforeUnmount(() => {
               <p class="github-description">A snapshot of my public contributions over the past year.</p>
             </div>
           </div>
-          <div v-if="!contributionChartFailed" ref="githubChartViewport" class="github-chart-wrap" tabindex="0" role="region" aria-label="GitHub contributions, latest months first; scroll horizontally to view the full year">
-            <img class="github-chart" src="https://ghchart.rshah.org/0878a8/Laurenceonly" alt="GitHub contribution activity for Laurenceonly over the past year" width="663" height="104" loading="lazy" @load="showRecentGitHubActivity" @error="contributionChartFailed = true" />
+          <div ref="githubChartViewport" class="github-chart-wrap" tabindex="0" role="region" aria-label="GitHub contributions, scroll horizontally to see earlier months">
+            <img class="github-chart" :src="chartSource" loading="lazy" alt="GitHub contribution activity for Laurenceonly over the past year" width="663" height="104" @load="showRecentGitHubActivity" />
           </div>
-          <p v-else class="github-chart-fallback">The contribution chart is unavailable right now. Visit my GitHub profile to see my activity.</p>
-          <a class="github-profile-link" href="https://github.com/Laurenceonly" target="_blank" rel="noopener noreferrer">View GitHub profile</a>
+          <a class="text-link" href="https://github.com/Laurenceonly" target="_blank" rel="noopener noreferrer">View GitHub profile</a>
         </div>
       </section>
 
@@ -460,8 +374,9 @@ onBeforeUnmount(() => {
         aria-labelledby="contact-title"
       >
         <div>
+          <p class="eyebrow">05 / Contact</p>
           <h2 id="contact-title">
-            Let's connect.
+            Let's <span class="muted">connect.</span>
           </h2>
 
           <div class="contact-columns">
@@ -558,15 +473,15 @@ onBeforeUnmount(() => {
                     </svg>
                   </a>
                   <a aria-label="Facebook" href="https://www.facebook.com/ralphsayo26/" target="_blank" rel="noopener noreferrer">
-                    <svg viewBox="0 0 24 24" fill="#1877f2" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M24 12a12 12 0 1 0-13.9 11.85v-8.4H7V12h3.1V9.36c0-3 1.8-4.66 4.54-4.66 1.31 0 2.69.24 2.69.24v2.95h-1.52c-1.49 0-1.94.92-1.94 1.87V12h3.3l-.53 3.45h-2.77v8.4A12 12 0 0 0 24 12Z"/>
                     </svg>
                   </a>
                   <a aria-label="Instagram" href="https://www.instagram.com/saintlaurenz26/" target="_blank" rel="noopener noreferrer">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2.2" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                       <rect x="2" y="2" width="20" height="20" rx="6"/>
                       <circle cx="12" cy="12" r="4.6"/>
-                      <circle cx="18" cy="6" r="1.3" fill="#e1306c" stroke="none"/>
+                      <circle cx="18" cy="6" r="1.3" fill="currentColor" stroke="none"/>
                     </svg>
                   </a>
                 </div>

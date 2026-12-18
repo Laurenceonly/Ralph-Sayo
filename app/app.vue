@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { techIconUrl } from './techIcons'
 import {
   computed,
   nextTick,
@@ -18,24 +19,6 @@ const themeReady = ref(false)
 let themeTransitioning = false
 
 const currentYear = new Date().getFullYear()
-const mobileMenuOpen = ref(false)
-const mobileMenuToggle = ref<HTMLButtonElement | null>(null)
-
-function closeMobileMenu() {
-  mobileMenuOpen.value = false
-  mobileMenuToggle.value?.focus()
-}
-
-function dismissMobileMenu(event: PointerEvent) {
-  if (mobileMenuOpen.value && event.target instanceof Element && !event.target.closest('.site-header')) {
-    mobileMenuOpen.value = false
-  }
-}
-
-function handleHeaderFocusOut(event: FocusEvent) {
-  const header = event.currentTarget as HTMLElement
-  if (mobileMenuOpen.value && !header.contains(event.relatedTarget as Node | null)) mobileMenuOpen.value = false
-}
 
 /* ========================================
   SEO / FONTS / PRECONNECTS
@@ -82,11 +65,7 @@ useHead({
         'Full-stack and mobile developer showcasing the GraphiScan capstone project.',
     },
   ],
-  noscript: [{ innerHTML: `<style>
-    .mobile-menu-toggle, .theme-toggle, .project-gallery-controls { display: none !important; }
-    .site-header { height: auto; min-height: 72px; padding-block: 8px; }
-    .site-header .main-nav { position: static; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px 20px; padding: 0; border: 0; transform: none; visibility: visible; opacity: 1; pointer-events: auto; }
-  </style>` }],
+  noscript: [{ innerHTML: '<style>.theme-toggle { display:none }</style>' }],
   link: [
     { rel: 'icon', href: 'data:,' },
     { rel: 'preconnect', href: 'https://cdn.jsdelivr.net' },
@@ -104,29 +83,12 @@ useHead({
   ],
 })
 
-// Discover the first-screen artwork before CSS finishes loading.
-useHead(() => ({
-  link: [
-    {
-      rel: 'preload',
-      as: 'image',
-      href: '/images/ralph1.webp',
-      imagesrcset: '/images/ralph1-480.webp 480w, /images/ralph1-768.webp 768w, /images/ralph1.webp 1000w',
-      imagesizes: '(max-width: 400px) min(62vw, 240px), (max-width: 720px) min(56vw, 300px), (max-width: 1000px) 32vw, min(34vw, 440px)',
-      fetchpriority: 'high',
-    },
-    ...(['light', 'dark'] as const)
-      .filter(theme => colorMode.unknown || colorMode.value === theme)
-      .flatMap(theme => [768, 1280].map(width => ({
-        key: `hero-scene-${theme}-${width}`,
-        rel: 'preload' as const,
-        as: 'image' as const,
-        href: `/images/hero-${theme === 'light' ? 'day' : 'night'}-${width}.webp`,
-        media: `${width === 768 ? '(max-width: 720px)' : '(min-width: 721px)'}${colorMode.unknown ? ` and (prefers-color-scheme: ${theme})` : ''}`,
-        fetchpriority: 'high' as const,
-      }))),
-  ],
-}))
+// Use the system theme before hydration, then honor any saved preference.
+const portraitMedia = computed(() => {
+  if (!themeReady.value) return '(prefers-color-scheme: dark)'
+  return colorMode.value === 'dark' ? 'all' : 'not all'
+})
+const portraitSizes = '(max-width: 400px) 62vw, (max-width: 720px) min(56vw, 300px), (max-width: 1000px) 32vw, min(34vw, 440px)'
 
 const themeLabel = computed(() => {
   if (!themeReady.value) return 'Toggle color theme'
@@ -151,11 +113,6 @@ async function toggleTheme() {
 
   themeTransitioning = true
   try {
-    const scene = new Image()
-    const width = window.matchMedia('(max-width: 720px)').matches ? 768 : 1280
-    scene.src = `/images/hero-${nextTheme === 'light' ? 'day' : 'night'}-${width}.webp`
-    await scene.decode().catch(() => {})
-
     const transition = document.startViewTransition(applyTheme)
     void transition.ready.catch(() => {})
     await transition.finished
@@ -218,34 +175,32 @@ const projects = [
   ...additionalProjects.map(item => ({ ...item, note: undefined })),
 ]
 
-const projectGallery = ref<HTMLElement | null>(null)
-const activeProject = ref(0)
-function updateActiveProject() {
-  const gallery = projectGallery.value
-  const firstCard = gallery?.querySelector<HTMLElement>('.project-card')
-  if (!gallery || !firstCard) return
-  const maxScroll = gallery.scrollWidth - gallery.clientWidth
-  const step = firstCard.offsetWidth + parseFloat(getComputedStyle(gallery).columnGap || '0')
-  const index = maxScroll > 0 && gallery.scrollLeft >= maxScroll - 1
-    ? projects.length - 1
-    : Math.round(gallery.scrollLeft / step)
-  activeProject.value = Math.max(0, Math.min(projects.length - 1, index))
+let pointerQuery: MediaQueryList | undefined
+
+function movePreview(event: PointerEvent) {
+  if (!pointerQuery?.matches || event.pointerType === 'touch') return
+
+  const element = event.currentTarget as HTMLElement
+  const rect = element.getBoundingClientRect()
+
+  if (!rect.width || !rect.height) return
+
+  const x = (event.clientX - rect.left) / rect.width
+  const y = (event.clientY - rect.top) / rect.height
+
+  element.style.setProperty('--pointer-x', `${x * 100}%`)
+  element.style.setProperty('--pointer-y', `${y * 100}%`)
+  element.style.setProperty('--rotate-x', `${(0.5 - y) * 5}deg`)
+  element.style.setProperty('--rotate-y', `${(x - 0.5) * 7}deg`)
 }
 
-function browseProjects(direction: number, animate = true) {
-  const gallery = projectGallery.value
-  if (!gallery) return
-  const nextIndex = Math.max(0, Math.min(projects.length - 1, activeProject.value + direction))
-  if (window.matchMedia('(min-width: 900px)').matches) {
-    activeProject.value = nextIndex
-    return
-  }
-  const cards = gallery.querySelectorAll<HTMLElement>('.project-card')
-  const target = cards[nextIndex]
-  const first = cards[0]
-  if (!target || !first) return
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  gallery.scrollTo({ left: target.offsetLeft - first.offsetLeft, behavior: animate && !reduceMotion ? 'smooth' : 'instant' })
+function resetPreview(event: PointerEvent) {
+  const element = event.currentTarget as HTMLElement
+
+  element.style.setProperty('--pointer-x', '50%')
+  element.style.setProperty('--pointer-y', '50%')
+  element.style.setProperty('--rotate-x', '0deg')
+  element.style.setProperty('--rotate-y', '0deg')
 }
 
 /* ========================================
@@ -260,78 +215,41 @@ function imageFailed(src: string) {
 
 onMounted(() => {
   themeReady.value = true
+  pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
   // An SSR image can fail before hydration attaches its error listener.
   for (const item of projects) {
     if (!item.preview) continue
-    const image = siteRoot.value?.querySelector<HTMLImageElement>(`#${item.id} .project-card-preview img`)
+    const image = siteRoot.value?.querySelector<HTMLImageElement>(`#${item.id} .project-image`)
     if (image?.complete && image.naturalWidth === 0) imageFailed(item.preview.src)
   }
 })
 </script>
 
 <template>
-  <div ref="siteRoot" class="site-shell" @pointerdown="dismissMobileMenu">
+  <div ref="siteRoot" class="site-shell">
 
     <a class="skip-link" href="#main">
       Skip to content
     </a>
 
-    <!-- ==================================
-        HEADER
-    =================================== -->
-
-
-
-    <main id="main" tabindex="-1">
-      <!-- ==================================
-          HERO
-      =================================== -->
-
-      <section
-        id="home"
-        class="hero page-width"
-        aria-label="Introduction"
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="site-header">
+      <a
+        class="wordmark"
+        href="#home"
+        aria-label="rl. — Ralph Laurence home"
       >
+        rl<span>.</span>
+      </a>
 
-        <!--
-          The same color portrait stays visible across both themes.
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+      </nav>
 
-          Purely decorative; the introduction below identifies Ralph,
-          so the portrait is aria-hidden with empty alt text.
-        -->
-        <div class="hero-visual">
-        <div class="hero-portrait-wrap" aria-hidden="true">
-          <img
-            class="hero-portrait"
-            :src="'/images/ralph1.webp'"
-            :srcset="'/images/ralph1-480.webp 480w, /images/ralph1-768.webp 768w, /images/ralph1.webp 1000w'"
-            sizes="(max-width: 400px) min(62vw, 240px), (max-width: 720px) min(56vw, 300px), (max-width: 1000px) 32vw, min(34vw, 440px)"
-            alt=""
-            width="1000"
-            height="1167"
-            loading="eager"
-            fetchpriority="high"
-            decoding="sync"
-          />
-        </div>
-
-        </div>
-        <div class="hero-bottom">
-          <div class="hero-intro">
-            <h1 class="hero-name">Ralph Laurence Sayo</h1>
-            <p class="hero-role">Full-Stack Web &amp; Mobile Developer</p>
-            <p>
-              BS Information Technology student at Davao del Norte State College.
-            </p>
-
-            <div class="hero-actions">
-            <a class="text-link" href="#work">
-              Explore my work
-            </a>
-            <a class="text-link" href="#contact">
-              Get in touch
-            </a>
-<button
+      <button
         class="theme-toggle"
         type="button"
         role="switch"
@@ -373,6 +291,67 @@ onMounted(() => {
           </svg>
         </span>
       </button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- ==================================
+          HERO
+      =================================== -->
+
+      <section
+        id="home"
+        class="hero page-width"
+        aria-labelledby="hero-title"
+      >
+        <div class="hero-orbit" aria-hidden="true"></div>
+
+        <picture class="hero-portrait-wrap" aria-hidden="true">
+          <source
+            :media="portraitMedia"
+            srcset="/images/ralph2-480.webp 480w, /images/ralph2-768.webp 768w, /images/ralph2.webp 1000w"
+            :sizes="portraitSizes"
+          />
+          <img
+            class="hero-portrait"
+            src="/images/ralph1.webp"
+            srcset="/images/ralph1-480.webp 480w, /images/ralph1-768.webp 768w, /images/ralph1.webp 1000w"
+            :sizes="portraitSizes"
+            alt=""
+            width="1000"
+            height="1167"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+
+        <div class="hero-heading">
+          <p class="eyebrow hero-eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            Full-Stack Web &amp; Mobile Developer
+          </p>
+          <h1 id="hero-title" class="hero-title" aria-label="Ralph Laurence Sayo">
+            <span class="hero-line" aria-hidden="true">RALPH</span>
+            <span class="hero-line second-line" aria-hidden="true">LAURENCE<span class="accent">.</span></span>
+          </h1>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-lede">
+            <p class="hero-statement">
+              Curious by nature.<br />
+              <span>Building with purpose.</span>
+            </p>
+          </div>
+
+          <div class="hero-intro">
+            <p>I'm Ralph Laurence Sayo, a BS Information Technology student at Davao del Norte State College.</p>
+            <div class="hero-actions">
+              <a class="text-link" href="#work">
+                Explore my work
+              </a>
+              <a class="text-link" href="#contact">
+                Get in touch
+              </a>
             </div>
           </div>
         </div>
@@ -388,9 +367,10 @@ onMounted(() => {
         aria-labelledby="work-title"
       >
         <div class="section-heading">
+          <p class="eyebrow">01 / Selected work</p>
           <div class="section-heading-bottom">
             <h2 id="work-title">
-              Selected projects.
+              Selected<br /><span class="muted">projects.</span>
             </h2>
 
             <p>
@@ -399,68 +379,49 @@ onMounted(() => {
           </div>
         </div>
 
-        <div
-          id="project-gallery"
-          ref="projectGallery"
-          class="project-grid"
-          tabindex="0"
-          role="region"
-          aria-label="Project gallery"
-          @scroll.passive="updateActiveProject"
-          @keydown.left.self.prevent="browseProjects(-1, false)"
-          @keydown.right.self.prevent="browseProjects(1, false)"
+        <article
+          v-for="(item, index) in projects" :id="item.id" :key="item.id"
+          class="project-row" :class="{ 'additional-project': index > 0 }"
+          :aria-labelledby="item.id + '-title'"
         >
-          <article
-            v-for="item in projects"
-            :id="item.id"
-            :key="item.id"
-            class="project-card"
-            :aria-labelledby="item.id + '-title'"
-          >
-            <div class="project-card-preview">
-              <img
-                v-if="item.preview && !failedImages[item.preview.src]"
-                :src="item.preview.src"
-                :srcset="item.preview.srcset"
-                sizes="(max-width: 899px) min(400px, calc(100vw - 88px)), min(440px, calc((100vw - 142px) / 2))"
-                :alt="item.preview.alt"
-                :width="item.preview.width"
-                :height="item.preview.height"
-                loading="eager"
-                fetchpriority="low"
-                decoding="async"
-                @error="imageFailed(item.preview.src)"
-              />
-              <div v-else class="project-card-placeholder">
-                <span class="project-placeholder-name">{{ item.title }}</span>
-                <span>{{ item.preview ? 'Screenshot unavailable' : 'Preview in preparation' }}</span>
-              </div>
+          <div class="project-info">
+            <p class="project-meta eyebrow">{{ item.metadata }}</p>
+            <div class="project-heading">
+              <h3 :id="item.id + '-title'">{{ item.title }}</h3>
+              <p class="project-subtitle">{{ item.subtitle }}</p>
             </div>
-            <div class="project-card-body">
-              <p class="project-card-meta">{{ item.metadata }}</p>
-              <h3 :id="item.id + '-title'">
-                {{ item.title }}
-              </h3>
-              <p class="project-card-subtitle">{{ item.subtitle }}</p>
-              <div class="project-card-links">
-                <a v-if="item.liveUrl" :href="item.liveUrl" target="_blank" rel="noopener noreferrer" :aria-label="item.id === 'odyssey' ? 'Play ' + item.title : 'Visit site: ' + item.title">
-                  {{ item.id === 'odyssey' ? 'Play' : 'Visit site' }}
+            <div class="project-copy">
+              <p class="project-description">{{ item.description }}</p>
+              <ul class="tech-list skill-tokens" :aria-label="item.title + ' technologies'">
+                <li v-for="tech in item.stack" :key="tech">
+                  <img v-if="techIconUrl(tech)" class="token-icon" :src="techIconUrl(tech)!" alt="" loading="lazy" decoding="async" />
+                  {{ tech }}
+                </li>
+              </ul>
+              <p v-if="item.note" class="project-note">{{ item.note }}</p>
+              <div class="hero-actions">
+                <a class="text-link" :href="item.liveUrl" target="_blank" rel="noopener noreferrer">
+                  {{ item.id === 'odyssey' ? 'Play Odyssey' : 'Visit site' }} <span aria-hidden="true">↗</span>
                 </a>
-                <a :href="item.repository" target="_blank" rel="noopener noreferrer" :aria-label="'View GitHub source for ' + item.title">
-                  View GitHub
+                <a class="text-link" :href="item.repository" target="_blank" rel="noopener noreferrer">
+                  View GitHub <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
-          </article>
-        </div>
-        <div class="project-gallery-controls">
-          <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ projects[activeProject]?.title }}</span>
-          <div class="project-gallery-buttons">
-            <button type="button" aria-controls="project-gallery" :disabled="activeProject === 0" @click="browseProjects(-1)">Previous</button>
-            <button type="button" aria-controls="project-gallery" :disabled="activeProject === projects.length - 1" @click="browseProjects(1)">Next</button>
           </div>
-        </div>
-
+          <div class="project-stage" @pointermove="movePreview" @pointerleave="resetPreview">
+            <div class="stage-grid" aria-hidden="true"></div>
+            <div class="stage-halo" aria-hidden="true"></div>
+            <div class="project-image-wrap">
+              <img v-if="!failedImages[item.preview.src]" class="project-image"
+                :src="item.preview.src" :srcset="item.preview.srcset"
+                sizes="(max-width: 900px) 86vw, 784px" :alt="item.preview.alt"
+                :width="item.preview.width" :height="item.preview.height"
+                loading="lazy" decoding="async" @error="imageFailed(item.preview.src)" />
+              <p v-else class="image-placeholder">Screenshot unavailable</p>
+            </div>
+          </div>
+        </article>
       </section>
 
       <PortfolioDetails :hydrate-on-visible="{ rootMargin: '200px' }" />
