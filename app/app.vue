@@ -3,6 +3,7 @@ import { techIconUrl } from './techIcons'
 import {
   computed,
   nextTick,
+  onBeforeUnmount,
   onMounted,
   ref,
 } from 'vue'
@@ -11,7 +12,7 @@ import {
   PAGE / THEME
 ======================================== */
 
-const PortfolioDetails = defineLazyHydrationComponent('visible', () => import('./components/PortfolioDetails.vue'))
+const LazyPortfolioDetails = defineLazyHydrationComponent('visible', () => import('./components/PortfolioDetails.vue'))
 
 const siteRoot = ref<HTMLElement | null>(null)
 const colorMode = useColorMode()
@@ -120,8 +121,8 @@ const project = {
     'I led development on a three-person capstone team building a mobile app for handwriting screening and a web dashboard for managing student records and evaluator access.',
   stack: ['React Native', 'Expo', 'Vue.js', 'Flask', 'Supabase', 'TensorFlow'],
   repository: 'https://github.com/Laurenceonly/Graphiscan',
-  image: '/images/gscan1.webp?v=2',
-  imageAlt: 'GraphiScan admin sign-in page alongside a preview of the screening dashboard',
+  image: '/images/graphiscan-workflow.png',
+  imageAlt: 'GraphiScan handwriting-screening dashboard and mobile app, alongside the submit, review, and follow-up steps',
 }
 
 const additionalProjects = [
@@ -150,41 +151,48 @@ const projects = [
     liveUrl: 'https://graphiscan.vercel.app/',
     preview: {
       src: project.image,
-      srcset: '/images/gscan1-640.webp?v=2 640w, /images/gscan1-960.webp?v=2 960w, /images/gscan1.webp?v=2 1911w',
+      srcset: undefined,
       alt: project.imageAlt,
-      width: 1911,
-      height: 991,
+      width: 1898,
+      height: 959,
     },
   },
   ...additionalProjects,
 ]
 
-let pointerQuery: MediaQueryList | undefined
+const projectRail = ref<HTMLElement | null>(null)
+const activeProjectIndex = ref(0)
 
-function movePreview(event: PointerEvent) {
-  if (!pointerQuery?.matches || event.pointerType === 'touch') return
-
-  const element = event.currentTarget as HTMLElement
-  const rect = element.getBoundingClientRect()
-
-  if (!rect.width || !rect.height) return
-
-  const x = (event.clientX - rect.left) / rect.width
-  const y = (event.clientY - rect.top) / rect.height
-
-  element.style.setProperty('--pointer-x', `${x * 100}%`)
-  element.style.setProperty('--pointer-y', `${y * 100}%`)
-  element.style.setProperty('--rotate-x', `${(0.5 - y) * 5}deg`)
-  element.style.setProperty('--rotate-y', `${(x - 0.5) * 7}deg`)
+function projectScrollTarget(rail: HTMLElement, card: HTMLElement) {
+  const inset = (rail.clientWidth - card.offsetWidth) / 2
+  const offset = card.getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft - inset
+  return Math.min(Math.max(offset, 0), rail.scrollWidth - rail.clientWidth)
 }
 
-function resetPreview(event: PointerEvent) {
-  const element = event.currentTarget as HTMLElement
+function syncProjectRail() {
+  const rail = projectRail.value
+  if (!rail) return
+  const travel = rail.scrollWidth - rail.clientWidth
+  activeProjectIndex.value = travel > 0
+    ? Math.round(Math.min(1, Math.max(0, rail.scrollLeft / travel)) * (projects.length - 1))
+    : 0
+}
 
-  element.style.setProperty('--pointer-x', '50%')
-  element.style.setProperty('--pointer-y', '50%')
-  element.style.setProperty('--rotate-x', '0deg')
-  element.style.setProperty('--rotate-y', '0deg')
+function goToProject(index: number) {
+  const rail = projectRail.value
+  const card = rail?.querySelectorAll<HTMLElement>('.project-entry')[index]
+  if (!rail || !card) return
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  rail.scrollTo({ left: projectScrollTarget(rail, card), behavior: reducedMotion ? 'instant' : 'smooth' })
+}
+
+const previewDialog = ref<HTMLDialogElement | null>(null)
+const selectedProject = ref<(typeof projects)[number] | null>(null)
+
+async function openProject(item: (typeof projects)[number]) {
+  selectedProject.value = item
+  await nextTick()
+  previewDialog.value?.showModal()
 }
 
 /* ========================================
@@ -197,9 +205,38 @@ function imageFailed(src: string) {
   failedImages.value[src] = true
 }
 
+let revealObserver: IntersectionObserver | undefined
+
+function observeScrollReveals() {
+  if (!siteRoot.value || !('IntersectionObserver' in window)) return
+  const targets = siteRoot.value.querySelectorAll([
+    '#work .section-heading', '.project-grid',
+    '#skills > .section-heading > .eyebrow', '#skills-title', '.skill-menu', '.skill-panel', '.credential-item',
+    '#experience .section-heading', '.background-row',
+    '.github-section > .eyebrow', '.github-panel',
+    '#contact .eyebrow', '#contact-title', '.contact-form', '.social-links-row',
+  ].join(','))
+
+  // Prepare the fade while the element is still offscreen. A little
+  // overscan also starts the reveal before the first visible frame.
+  revealObserver = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      target.toggleAttribute('data-scroll-reveal-pending', !isIntersecting)
+      if (isIntersecting) revealObserver?.unobserve(target)
+    }
+  }, { rootMargin: '24px 0px' })
+
+  for (const target of targets) {
+    target.setAttribute('data-scroll-reveal', '')
+    revealObserver.observe(target)
+  }
+}
+
+onBeforeUnmount(() => revealObserver?.disconnect())
+
 onMounted(() => {
   themeReady.value = true
-  pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+  observeScrollReveals()
   // An SSR image can fail before hydration attaches its error listener.
   for (const item of projects) {
     if (!item.preview) continue
@@ -333,53 +370,102 @@ onMounted(() => {
         class="work-section page-width"
         aria-labelledby="work-title"
       >
-        <h2 id="work-title" class="eyebrow">01 / Selected work</h2>
+        <header class="section-heading">
+          <p class="eyebrow">01 / Selected work</p>
+          <h2 id="work-title">Featured <span class="muted">projects.</span></h2>
+        </header>
 
-        <article
-          v-for="(item, index) in projects" :id="item.id" :key="item.id"
-          class="project-row" :class="{ 'additional-project': index > 0 }"
-          :aria-labelledby="item.id + '-title'"
-        >
-          <div class="project-info">
-            <p class="project-meta eyebrow">{{ item.metadata }}</p>
+        <div id="project-rail" ref="projectRail" class="project-grid" @scroll.passive="syncProjectRail">
+          <article
+            v-for="item in projects"
+            :id="item.id"
+            :key="item.id"
+            class="project-entry"
+            :aria-labelledby="item.id + '-title'"
+          >
+            <p class="project-meta mono muted">{{ item.metadata }}</p>
+            <button
+              class="project-preview"
+              type="button"
+              aria-haspopup="dialog"
+              :aria-label="'View ' + item.title + ' details'"
+              @click="openProject(item)"
+            >
+              <img
+                v-if="!failedImages[item.preview.src]"
+                class="project-image"
+                :src="item.preview.src"
+                :srcset="item.preview.srcset"
+                sizes="(max-width: 720px) min(520px, calc(100vw - 60px)), min(46vw, 620px)"
+                :alt="item.preview.alt"
+                :width="item.preview.width"
+                :height="item.preview.height"
+                loading="lazy"
+                decoding="async"
+                @error="imageFailed(item.preview.src)"
+              />
+              <span v-else>View project details</span>
+            </button>
             <div class="project-heading">
               <h3 :id="item.id + '-title'">{{ item.title }}</h3>
-              <p class="project-subtitle">{{ item.subtitle }}</p>
             </div>
-            <div class="project-copy">
-              <p class="project-description">{{ item.description }}</p>
-              <ul class="tech-list skill-tokens" :aria-label="item.title + ' technologies'">
-                <li v-for="tech in item.stack" :key="tech">
-                  <img v-if="techIconUrl(tech)" class="token-icon" :src="techIconUrl(tech)!" alt="" loading="lazy" decoding="async" />
-                  {{ tech }}
-                </li>
-              </ul>
-              <div class="hero-actions">
-                <a class="text-link" :href="item.liveUrl" target="_blank" rel="noopener noreferrer">
-                  {{ item.id === 'odyssey' ? 'Play Odyssey' : 'Visit site' }}
-                </a>
-                <a class="text-link" :href="item.repository" target="_blank" rel="noopener noreferrer">
-                  View GitHub
-                </a>
-              </div>
+            <p class="project-description">{{ item.subtitle }}</p>
+            <ul class="tech-list" :aria-label="item.title + ' technologies'">
+              <li v-for="tech in item.stack" :key="tech">
+                <img v-if="techIconUrl(tech)" class="token-icon" :src="techIconUrl(tech)!" alt="" loading="lazy" decoding="async" />
+                {{ tech }}
+              </li>
+            </ul>
+            <div class="project-actions">
+              <a class="text-link" :href="item.liveUrl" target="_blank" rel="noopener noreferrer">
+                {{ item.id === 'odyssey' ? 'Play Odyssey' : 'Visit site' }}
+              </a>
+              <a class="text-link" :href="item.repository" target="_blank" rel="noopener noreferrer">
+                View GitHub
+              </a>
             </div>
+          </article>
+        </div>
+
+        <div class="project-switcher" role="group" aria-label="Switch featured project">
+          <button
+            v-for="(item, index) in projects"
+            :key="item.id"
+            type="button"
+            aria-controls="project-rail"
+            :aria-label="'Show ' + item.title"
+            :aria-current="activeProjectIndex === index ? 'true' : undefined"
+            @click="goToProject(index)"
+          >
+            <span aria-hidden="true" />
+          </button>
+        </div>
+
+        <dialog
+          ref="previewDialog"
+          class="project-dialog"
+          aria-labelledby="preview-title"
+          @click.self="previewDialog?.close()"
+          @close="selectedProject = null"
+        >
+          <div v-if="selectedProject" class="project-detail">
+            <header>
+              <h3 id="preview-title">{{ selectedProject.title }}</h3>
+              <button type="button" autofocus @click="previewDialog?.close()">Close</button>
+            </header>
+            <img
+              v-if="!failedImages[selectedProject.preview.src]"
+              :src="selectedProject.preview.src"
+              :alt="selectedProject.preview.alt"
+              :width="selectedProject.preview.width"
+              :height="selectedProject.preview.height"
+            />
+            <p class="project-description">{{ selectedProject.description }}</p>
           </div>
-          <div class="project-stage" @pointermove="movePreview" @pointerleave="resetPreview">
-            <div class="stage-grid" aria-hidden="true"></div>
-            <div class="stage-halo" aria-hidden="true"></div>
-            <div class="project-image-wrap">
-              <img v-if="!failedImages[item.preview.src]" class="project-image"
-                :src="item.preview.src" :srcset="item.preview.srcset"
-                sizes="(max-width: 900px) 86vw, 784px" :alt="item.preview.alt"
-                :width="item.preview.width" :height="item.preview.height"
-                loading="lazy" decoding="async" @error="imageFailed(item.preview.src)" />
-              <p v-else class="image-placeholder">Screenshot unavailable</p>
-            </div>
-          </div>
-        </article>
+        </dialog>
       </section>
 
-      <PortfolioDetails :hydrate-on-visible="{ rootMargin: '200px' }" />
+      <LazyPortfolioDetails :hydrate-on-visible="{ rootMargin: '200px' }" />
     </main>
 
     <!-- ==================================

@@ -72,6 +72,27 @@ const skillGroups = [
 ]
 
 const selectedSkill = ref(0)
+const skillRail = ref<HTMLElement | null>(null)
+
+function syncSkillRail() {
+  const rail = skillRail.value
+  if (!rail) return
+  const travel = rail.scrollWidth - rail.clientWidth
+  if (travel > 0) {
+    const ratio = Math.max(0, Math.min(1, rail.scrollLeft / travel))
+    selectedSkill.value = Math.round(ratio * (skillGroups.length - 1))
+  }
+}
+
+function goToSkill(index: number) {
+  const rail = skillRail.value
+  if (!rail) return
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  rail.scrollTo({
+    left: (rail.scrollWidth - rail.clientWidth) * index / Math.max(1, skillGroups.length - 1),
+    behavior: reducedMotion ? 'instant' : 'smooth',
+  })
+}
 
 const certifications = [
   {
@@ -102,6 +123,15 @@ type FormStatus = 'idle' | 'sending' | 'success' | 'error'
 
 const formStatus = ref<FormStatus>('idle')
 const formErrorMessage = ref('')
+
+function growContactMessage(event: Event) {
+  const field = event.currentTarget
+  if (!(field instanceof HTMLTextAreaElement)) return
+  if (field.scrollHeight <= field.clientHeight) return
+
+  const borderHeight = field.offsetHeight - field.clientHeight
+  field.style.height = `${field.scrollHeight + borderHeight}px`
+}
 
 async function submitContactForm() {
   if (formStatus.value === 'sending') return
@@ -177,91 +207,103 @@ onBeforeUnmount(() => {
       >
         <div class="section-heading">
           <p class="eyebrow">02 / Skills &amp; certifications</p>
-          <div class="section-heading-bottom">
-            <h2 id="skills-title">What I bring<br /><span class="muted">to the table.</span></h2>
-            <p>Core toolkit across web, mobile, and AI — backed by certifications along the way.</p>
-          </div>
-        </div>
+          <div class="skill-explorer">
+            <div class="skill-column skill-column-left">
+              <h2 id="skills-title">What I bring<br /><span class="muted">to the table.</span></h2>
+              <div class="skill-menu">
+                <p class="eyebrow muted">
+                  MY TOOLKIT
+                </p>
 
-        <div class="skill-explorer">
-          <div class="skill-menu">
-            <p class="eyebrow muted">
-              MY TOOLKIT
-            </p>
+                <button
+                  v-for="(group, index) in skillGroups"
+                  :key="group.title"
+                  type="button"
+                  class="skill-option"
+                  :class="{ 'is-active': selectedSkill === index }"
+                  :aria-pressed="selectedSkill === index"
+                  aria-controls="skill-panel"
+                  @click="selectedSkill = index"
+                >
+                  <span class="mono">
+                    {{ String(index + 1).padStart(2, '0') }}
+                  </span>
 
-            <button
-              v-for="(group, index) in skillGroups"
-              :key="group.title"
-              type="button"
-              class="skill-option"
-              :class="{ 'is-active': selectedSkill === index }"
-              :aria-pressed="selectedSkill === index"
-              aria-controls="skill-panel"
-              @click="selectedSkill = index"
-            >
-              <span class="mono">
-                {{ String(index + 1).padStart(2, '0') }}
-              </span>
-
-              <span>
-                {{ group.title }}
-              </span>
-            </button>
-          </div>
-
-          <div
-            id="skill-panel"
-            class="skill-panel"
-            role="region"
-            aria-live="polite"
-            :aria-label="skillGroups[selectedSkill]?.title"
-          >
+                  <span>
+                    {{ group.title }}
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="skill-column skill-column-right">
+              <p class="skill-intro">Core toolkit across web, mobile, and AI — backed by certifications along the way.</p>
               <div
-                v-for="(group, groupIndex) in skillGroups"
-                :key="group.title"
-                class="skill-panel-content"
-                :class="{ 'is-active': selectedSkill === groupIndex }"
-                :aria-hidden="selectedSkill !== groupIndex"
-                :inert="selectedSkill !== groupIndex"
+                id="skill-panel"
+                ref="skillRail"
+                class="skill-panel"
+                @scroll.passive="syncSkillRail"
+                role="region"
+                aria-live="polite"
+                :aria-label="skillGroups[selectedSkill]?.title"
               >
-                <span
-                  class="skill-watermark"
-                  aria-hidden="true"
-                >
-                  {{ String(groupIndex + 1).padStart(2, '0') }}
-                </span>
-
-                <p class="eyebrow">
-                  CAPABILITIES / TOOLKIT
-                </p>
-
-                <h3>
-                  {{ group.title }}
-                </h3>
-
-                <p class="skill-description">
-                  {{ group.description }}
-                </p>
-
-                <ul
-                  class="skill-tokens"
-                  :aria-label="group.title"
-                >
-                  <li
-                    v-for="(skill, index) in group.skills"
-                    :key="skill"
-                    :style="{ '--token-index': index }"
+                  <div
+                    v-for="(group, groupIndex) in skillGroups"
+                    :key="group.title"
+                    class="skill-panel-content"
+                    :class="{ 'is-active': selectedSkill === groupIndex }"
+                    :aria-hidden="selectedSkill !== groupIndex"
+                    :inert="selectedSkill !== groupIndex"
                   >
-                    <img v-if="techIconUrl(skill)" class="token-icon" :src="techIconUrl(skill)!" alt="" loading="lazy" decoding="async" />
-                    <span v-else class="token-icon token-icon-initial" aria-hidden="true">
-                      {{ techInitials(skill) }}
+                    <span
+                      class="skill-watermark"
+                      aria-hidden="true"
+                    >
+                      {{ String(groupIndex + 1).padStart(2, '0') }}
                     </span>
 
-                    {{ skill }}
-                  </li>
-                </ul>
-              </div>
+                    <p class="eyebrow">Capabilities / Toolkit</p>
 
+                    <h3>
+                      {{ group.title }}
+                    </h3>
+
+                    <p class="skill-description">
+                      {{ group.description }}
+                    </p>
+
+                    <ul
+                      class="skill-tokens"
+                      :aria-label="group.title"
+                    >
+                      <li
+                        v-for="(skill, index) in group.skills"
+                        :key="skill"
+                        :style="{ '--token-index': index }"
+                      >
+                        <img v-if="techIconUrl(skill)" class="token-icon" :src="techIconUrl(skill)!" alt="" loading="lazy" decoding="async" />
+                        <span v-else class="token-icon token-icon-initial" aria-hidden="true">
+                          {{ techInitials(skill) }}
+                        </span>
+
+                        {{ skill }}
+                      </li>
+                    </ul>
+                  </div>
+              </div>
+              <div class="project-switcher skill-switcher" role="group" aria-label="Switch toolkit category">
+                <button
+                  v-for="(group, index) in skillGroups"
+                  :key="group.title"
+                  type="button"
+                  aria-controls="skill-panel"
+                  :aria-label="'Show ' + group.title"
+                  :aria-current="selectedSkill === index ? 'true' : undefined"
+                  @click="goToSkill(index)"
+                >
+                  <span aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -378,7 +420,7 @@ onBeforeUnmount(() => {
               @submit.prevent="submitContactForm"
             >
               <p class="mono muted contact-form-label">
-                Send a message
+                Tell me what you have in mind.
               </p>
 
               <div class="form-field">
@@ -423,7 +465,8 @@ onBeforeUnmount(() => {
                   v-model="contactForm.message"
                   class="form-input form-textarea"
                   name="message"
-                  rows="4"
+                  rows="1"
+                  @input="growContactMessage"
                   required
                 ></textarea>
               </div>
