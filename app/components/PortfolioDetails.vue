@@ -206,13 +206,6 @@ onBeforeUnmount(() => {
               <span>
                 {{ group.title }}
               </span>
-
-              <span
-                class="skill-option-arrow"
-                aria-hidden="true"
-              >
-                ↗
-              </span>
             </button>
           </div>
 
@@ -320,7 +313,6 @@ onBeforeUnmount(() => {
 
         <article class="background-row" aria-labelledby="role-title">
           <div class="background-meta mono muted">
-            <img class="background-logo" src="/images/cruisechef-logo-128.webp" alt="" width="64" height="64" loading="lazy" decoding="async" />
             <p>September 2026–Present</p>
             <p>Remote</p>
           </div>
@@ -336,7 +328,6 @@ onBeforeUnmount(() => {
 
         <article class="background-row" aria-labelledby="education-title">
           <div class="background-meta mono muted">
-            <img class="background-logo" src="/images/dnsc-seal-128.webp" alt="" width="64" height="64" loading="lazy" decoding="async" />
             <p>Expected June 2027</p>
             <p>Fourth year</p>
           </div>

@@ -13,6 +13,8 @@ const techIconSlugs: Record<string, string> = {
   Supabase: 'supabase',
   Flask: 'flask',
   Vue: 'vuedotjs',
+  'Vue.js': 'vuedotjs',
+  Expo: 'expo',
   Nuxt: 'nuxtdotjs',
   React: 'react',
   'React Native': 'react',

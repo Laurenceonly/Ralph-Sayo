@@ -6,7 +6,7 @@ I'm a full-stack web and mobile developer. This repository is home to my persona
 
 ## Selected projects
 
-- **GraphiScan** is a handwriting screening tool with student records and an evaluator dashboard. I led development on a three-person capstone team using Vue, Capacitor, Flask, TensorFlow, and MySQL. [View GraphiScan](https://graphiscan.vercel.app/)
+- **GraphiScan** screens handwriting samples for signs of dysgraphia. I led development on a three-person capstone team using React Native, Expo, Vue.js, Flask, Supabase, and TensorFlow. [View GraphiScan](https://graphiscan.vercel.app/)
 - **Odyssey** is a browser-based 3D solar system with guided exploration and interactive field guides. I built it with JavaScript, Three.js, and Vite. [Explore Odyssey](https://odyssey-explorer-psi.vercel.app/)
 
 ## Tech stack

@@ -70,25 +70,11 @@ useHead({
     { rel: 'icon', href: 'data:,' },
     { rel: 'preconnect', href: 'https://cdn.jsdelivr.net' },
     {
-      rel: 'preload',
-      href: '/fonts/space-grotesk-latin-variable.woff2',
-      as: 'font',
-      type: 'font/woff2',
-      crossorigin: '',
-    },
-    {
       rel: 'canonical',
       href: 'https://ralph-portfolio-tau.vercel.app',
     },
   ],
 })
-
-// Use the system theme before hydration, then honor any saved preference.
-const portraitMedia = computed(() => {
-  if (!themeReady.value) return '(prefers-color-scheme: dark)'
-  return colorMode.value === 'dark' ? 'all' : 'not all'
-})
-const portraitSizes = '(max-width: 400px) 62vw, (max-width: 720px) min(56vw, 300px), (max-width: 1000px) 32vw, min(34vw, 440px)'
 
 const themeLabel = computed(() => {
   if (!themeReady.value) return 'Toggle color theme'
@@ -131,13 +117,11 @@ const project = {
   metadata: 'Capstone project',
   subtitle: 'Screening dysgraphia through handwriting analysis.',
   description:
-    'Lead programmer for a three-person capstone team developing CNN-based handwriting screening, student records, and evaluator access across web and mobile interfaces.',
-  note:
-    'Presented as a screening research project, not a clinical diagnosis tool.',
-  stack: ['Python', 'Flask', 'Vue', 'Capacitor', 'TensorFlow', 'Keras', 'MySQL'],
+    'I led development on a three-person capstone team building a mobile app for handwriting screening and a web dashboard for managing student records and evaluator access.',
+  stack: ['React Native', 'Expo', 'Vue.js', 'Flask', 'Supabase', 'TensorFlow'],
   repository: 'https://github.com/Laurenceonly/Graphiscan',
-  image: '/images/gscan1.webp',
-  imageAlt: 'GraphiScan application screenshot',
+  image: '/images/gscan1.webp?v=2',
+  imageAlt: 'GraphiScan admin sign-in page alongside a preview of the screening dashboard',
 }
 
 const additionalProjects = [
@@ -145,11 +129,11 @@ const additionalProjects = [
     id: 'odyssey',
     title: 'Odyssey',
     preview: {
-      src: '/images/odyssey.webp',
-      srcset: '/images/odyssey-640.webp 640w, /images/odyssey-960.webp 960w, /images/odyssey.webp 1672w',
-      alt: 'Odyssey space exploration game showing its main menu and solar system',
-      width: 1672,
-      height: 842,
+      src: '/images/odyssey.webp?v=2',
+      srcset: '/images/odyssey-640.webp?v=2 640w, /images/odyssey-960.webp?v=2 960w, /images/odyssey.webp?v=2 1899w',
+      alt: 'Odyssey main menu beside a view of Earth from space',
+      width: 1899,
+      height: 987,
     },
     metadata: 'Space exploration game',
     subtitle: 'A solar system to explore.',
@@ -166,13 +150,13 @@ const projects = [
     liveUrl: 'https://graphiscan.vercel.app/',
     preview: {
       src: project.image,
-      srcset: '/images/gscan1-640.webp 640w, /images/gscan1-960.webp 960w, /images/gscan1.webp 1672w',
+      srcset: '/images/gscan1-640.webp?v=2 640w, /images/gscan1-960.webp?v=2 960w, /images/gscan1.webp?v=2 1911w',
       alt: project.imageAlt,
-      width: 1672,
-      height: 940,
+      width: 1911,
+      height: 991,
     },
   },
-  ...additionalProjects.map(item => ({ ...item, note: undefined })),
+  ...additionalProjects,
 ]
 
 let pointerQuery: MediaQueryList | undefined
@@ -305,24 +289,7 @@ onMounted(() => {
       >
         <div class="hero-orbit" aria-hidden="true"></div>
 
-        <picture class="hero-portrait-wrap" aria-hidden="true">
-          <source
-            :media="portraitMedia"
-            srcset="/images/ralph2-480.webp 480w, /images/ralph2-768.webp 768w, /images/ralph2.webp 1000w"
-            :sizes="portraitSizes"
-          />
-          <img
-            class="hero-portrait"
-            src="/images/ralph1.webp"
-            srcset="/images/ralph1-480.webp 480w, /images/ralph1-768.webp 768w, /images/ralph1.webp 1000w"
-            :sizes="portraitSizes"
-            alt=""
-            width="1000"
-            height="1167"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </picture>
+        <div class="hero-portrait-wrap" aria-hidden="true"></div>
 
         <div class="hero-heading">
           <p class="eyebrow hero-eyebrow">
@@ -366,18 +333,7 @@ onMounted(() => {
         class="work-section page-width"
         aria-labelledby="work-title"
       >
-        <div class="section-heading">
-          <p class="eyebrow">01 / Selected work</p>
-          <div class="section-heading-bottom">
-            <h2 id="work-title">
-              Selected<br /><span class="muted">projects.</span>
-            </h2>
-
-            <p>
-              Work spanning handwriting screening and interactive 3D exploration.
-            </p>
-          </div>
-        </div>
+        <h2 id="work-title" class="eyebrow">01 / Selected work</h2>
 
         <article
           v-for="(item, index) in projects" :id="item.id" :key="item.id"
@@ -398,13 +354,12 @@ onMounted(() => {
                   {{ tech }}
                 </li>
               </ul>
-              <p v-if="item.note" class="project-note">{{ item.note }}</p>
               <div class="hero-actions">
                 <a class="text-link" :href="item.liveUrl" target="_blank" rel="noopener noreferrer">
-                  {{ item.id === 'odyssey' ? 'Play Odyssey' : 'Visit site' }} <span aria-hidden="true">↗</span>
+                  {{ item.id === 'odyssey' ? 'Play Odyssey' : 'Visit site' }}
                 </a>
                 <a class="text-link" :href="item.repository" target="_blank" rel="noopener noreferrer">
-                  View GitHub <span aria-hidden="true">↗</span>
+                  View GitHub
                 </a>
               </div>
             </div>
@@ -439,7 +394,6 @@ onMounted(() => {
       <div class="footer-links">
         <a href="#home">
           Back to top
-          <span aria-hidden="true">&nbsp;↑</span>
         </a>
       </div>
     </footer>

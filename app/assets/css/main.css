@@ -2,8 +2,8 @@
   font-family: 'Space Grotesk';
   font-style: normal;
   font-weight: 500 700;
-  font-display: swap;
-  src: url('/fonts/space-grotesk-latin-variable.woff2') format('woff2');
+  font-display: block;
+  src: url('../fonts/space-grotesk-latin-variable.woff2?inline') format('woff2');
 }
 
 /* ========================================
@@ -408,18 +408,30 @@ summary {
   width: var(--portrait-w);
   aspect-ratio: 1000 / 1235;
   pointer-events: none;
+  background: var(--portrait-small) bottom center / contain no-repeat;
+  -webkit-mask-image: linear-gradient(black 97%, transparent);
+  mask-image: linear-gradient(black 97%, transparent);
 }
 
-.hero-portrait {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: bottom center;
-  -webkit-mask-image: linear-gradient(to bottom, black 97%, transparent 100%);
-          mask-image: linear-gradient(to bottom, black 97%, transparent 100%);
-  transition: opacity 500ms var(--ease-out);
+/* Nuxt applies the saved theme on the root before the first paint. */
+:root {
+  --portrait-small: url('/images/ralph2-480.webp');
+  --portrait-medium: url('/images/ralph2-768.webp');
+  --portrait-large: url('/images/ralph2.webp');
+}
+
+:root.light {
+  --portrait-small: url('/images/ralph1-480.webp');
+  --portrait-medium: url('/images/ralph1-768.webp');
+  --portrait-large: url('/images/ralph1.webp');
+}
+
+@media (min-resolution: 1.5dppx) {
+  .hero-portrait-wrap { background-image: var(--portrait-medium); }
+}
+
+@media (min-resolution: 2.5dppx), (min-width: 1130px) and (min-resolution: 2dppx) {
+  .hero-portrait-wrap { background-image: var(--portrait-large); }
 }
 
 .hero-eyebrow {
@@ -470,7 +482,6 @@ summary {
      the photo (e.g. very short titles), and opens up automatically
      whenever it wouldn't. */
   margin-top: max(56px, calc(var(--portrait-bottom) + 40px - var(--hero-text-h)));
-  padding-bottom: 72px;
 }
 
 /* Wraps the NOW status line + hero statement in the same grid
@@ -524,11 +535,6 @@ summary {
     background 250ms ease;
 }
 
-.text-link span {
-  font-size: 14px;
-  transition: transform 300ms var(--ease-out);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .text-link:hover {
     border-color: var(--accent);
@@ -536,9 +542,6 @@ summary {
     background: var(--chip);
   }
 
-  .text-link:hover span {
-    transform: translate(3px, -3px);
-  }
 }
 
 @keyframes orbit-turn {
@@ -551,8 +554,21 @@ summary {
    SECTION HEADINGS
 ======================================== */
 
-.work-section {
-  padding-top: 64px;
+main {
+  --section-gap: clamp(64px, 8vw, 104px);
+  --skill-number-width: 30px;
+  --skill-label-gap: 18px;
+}
+
+main > section + section,
+.additional-project {
+  margin-block-start: var(--section-gap);
+}
+
+.work-section > .eyebrow {
+  margin-bottom: 28px;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .section-heading {
@@ -565,11 +581,17 @@ summary {
   color: var(--muted);
 }
 
-.section-heading-bottom {
+.section-heading-bottom,
+.project-info,
+.background-row,
+.skill-explorer {
   display: grid;
-  grid-template-columns: 1fr 0.85fr;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 64px;
+}
+
+.section-heading-bottom {
   align-items: end;
-  gap: 80px;
 }
 
 .section-heading h2 {
@@ -580,7 +602,6 @@ summary {
 }
 
 .section-heading-bottom > p {
-  max-width: 400px;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.8;
@@ -594,13 +615,11 @@ summary {
   display: grid;
   grid-template-columns: 1fr;
   gap: 24px;
-  padding-block: 8px 32px;
+  padding-top: 8px;
 }
 
 .project-info {
-  display: grid;
-  grid-template-columns: 1fr 0.85fr;
-  gap: 0 80px;
+  row-gap: 0;
   min-width: 0;
   min-height: 260px;
   align-items: start;
@@ -621,7 +640,6 @@ summary {
 }
 
 .project-subtitle {
-  max-width: 360px;
   margin-top: 20px;
   font-size: 21px;
   line-height: 1.5;
@@ -629,7 +647,6 @@ summary {
 }
 
 .project-description {
-  max-width: 400px;
   margin-top: 0;
   color: var(--muted);
   font-size: 15px;
@@ -638,16 +655,6 @@ summary {
 
 .tech-list {
   margin: 18px 0 0;
-}
-
-.project-note {
-  max-width: 400px;
-  margin-top: 18px;
-  padding-left: 14px;
-  border-left: 2px solid var(--accent);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
 }
 
 .project-stage {
@@ -798,10 +805,6 @@ summary {
    SKILLS & CERTIFICATIONS SECTION
 ======================================== */
 
-.skills-section {
-  padding-block: 64px 130px;
-}
-
 /* First direct child under the section heading, so it doesn't
    need the extra breathing room it had when it sat further down
    the page. */
@@ -872,9 +875,6 @@ summary {
 ======================================== */
 
 .skill-explorer {
-  display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  gap: 64px;
   margin-top: 88px;
 }
 
@@ -884,9 +884,9 @@ summary {
 
 .skill-option {
   display: grid;
-  grid-template-columns: 30px 1fr 24px;
+  grid-template-columns: var(--skill-number-width) minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
+  gap: var(--skill-label-gap);
   width: 100%;
   min-height: 92px;
   padding: 18px 0;
@@ -917,16 +917,6 @@ summary {
   color: var(--accent);
 }
 
-.skill-option-arrow {
-  font-size: 24px;
-  transition: transform 300ms var(--ease-out);
-}
-
-.skill-option.is-active .skill-option-arrow {
-  color: var(--accent);
-  transform: rotate(45deg);
-}
-
 .skill-panel {
   display: grid;
   position: relative;
@@ -935,7 +925,6 @@ summary {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--surface);
 }
 
 .skill-panel-content {
@@ -978,7 +967,6 @@ summary {
 }
 
 .skill-description {
-  max-width: 360px;
   margin-top: 14px;
   color: var(--muted);
   font-size: 15px;
@@ -1001,7 +989,6 @@ summary {
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--chip);
   font-family: var(--mono);
   font-size: 11px;
   transition:
@@ -1037,7 +1024,7 @@ summary {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .skill-tokens li:hover {
+  .tech-list li:hover {
     border-color: var(--accent);
     color: var(--accent);
   }
@@ -1165,8 +1152,7 @@ summary {
 .contact-section {
   position: relative;
   isolation: isolate;
-  padding-block: 110px 90px;
-  border-top: 1px solid var(--line);
+  padding-bottom: 90px;
 }
 
 .contact-section::before {
@@ -1194,32 +1180,6 @@ summary {
   display: flex;
   align-items: center;
   gap: clamp(24px, 5vw, 72px);
-}
-
-.contact-arrow {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: clamp(48px, 6vw, 84px);
-  aspect-ratio: 1;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  color: var(--accent);
-  font-family: var(--body);
-  font-size: clamp(28px, 4vw, 48px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-  transition:
-    transform 400ms var(--ease-out),
-    background 250ms ease,
-    color 250ms ease;
-}
-
-.contact-arrow:hover {
-  transform: rotate(45deg);
-  background: var(--accent);
-  color: var(--bg);
 }
 
 .contact-columns {
@@ -1542,12 +1502,7 @@ summary {
     gap: 32px;
   }
 
-  .section-heading-bottom {
-    column-gap: 40px;
-  }
-
   .project-info {
-    gap: 0 40px;
     min-height: 220px;
   }
 
@@ -1555,8 +1510,11 @@ summary {
     height: 520px;
   }
 
+  .section-heading-bottom,
+  .project-info,
+  .background-row,
   .skill-explorer {
-    gap: 32px;
+    column-gap: 32px;
   }
 
   .skill-panel-content {
@@ -1581,29 +1539,6 @@ summary {
 ======================================== */
 
 @media (max-width: 860px) {
-  .section-heading-bottom {
-    display: block;
-  }
-
-  .section-heading-bottom > p {
-    max-width: none;
-    margin-top: 24px;
-  }
-
-  .project-info {
-    display: block;
-    min-height: 0;
-  }
-
-  .project-subtitle,
-  .project-description {
-    max-width: none;
-  }
-
-  .project-description {
-    margin-top: 24px;
-  }
-
   .credential-item {
     flex-wrap: wrap;
   }
@@ -1738,7 +1673,6 @@ summary {
     grid-template-columns: 1fr;
     gap: 28px;
     margin-top: 28px;
-    padding-bottom: 44px;
   }
 
   .hero-intro {
@@ -1747,10 +1681,6 @@ summary {
 
   .hero-intro > p {
     font-size: 15px;
-  }
-
-  .work-section {
-    padding-top: 48px;
   }
 
   .section-heading {
@@ -1763,7 +1693,6 @@ summary {
 
   .section-heading-bottom > p {
     margin-top: 24px;
-    max-width: none;
   }
 
   .section-heading h2 {
@@ -1772,23 +1701,18 @@ summary {
 
   .project-row {
     gap: 24px;
-    padding-block: 8px 20px;
   }
 
   .project-info {
     display: block;
+    min-height: 0;
   }
 
   .project-info h3 {
     font-size: clamp(44px, 11vw, 66px);
   }
 
-  .project-subtitle {
-    max-width: none;
-  }
-
   .project-description {
-    max-width: none;
     margin-top: 24px;
   }
 
@@ -1821,10 +1745,6 @@ summary {
     min-height: 200px;
   }
 
-  .skills-section {
-    padding-block: 40px 80px;
-  }
-
   .process-section {
     padding-block: 12px 80px;
   }
@@ -1852,10 +1772,13 @@ summary {
     margin-top: 0;
   }
 
+  main {
+    --skill-number-width: 22px;
+    --skill-label-gap: 12px;
+  }
+
   .skill-option {
     min-height: 76px;
-    grid-template-columns: 22px minmax(0, 1fr) 32px;
-    gap: 12px;
   }
 
   .skill-option > span:nth-child(2) {
@@ -1888,7 +1811,7 @@ summary {
   }
 
   .contact-section {
-    padding-block: 76px 56px;
+    padding-bottom: 56px;
   }
 
   .contact-section h2 {
@@ -1897,11 +1820,6 @@ summary {
 
   .contact-last-line {
     gap: 24px;
-  }
-
-  .contact-arrow {
-    width: 48px;
-    font-size: 30px;
   }
 
   .contact-columns {
@@ -2015,11 +1933,6 @@ summary {
     height: 11px;
   }
 
-  .contact-arrow {
-    width: 42px;
-    font-size: 26px;
-  }
-
   .site-footer {
     font-size: 10px;
   }
@@ -2028,9 +1941,6 @@ summary {
     max-width: 60%;
   }
 
-  .footer-links a span {
-    display: none;
-  }
 }
 
 /* ========================================
@@ -2051,10 +1961,6 @@ summary {
 
   .project-image {
     transform: none !important;
-  }
-
-  .hero-portrait {
-    transition: none !important;
   }
 
   .stage-halo,
@@ -2081,9 +1987,7 @@ summary {
 }
 
 .additional-project {
-  margin-top: 72px;
-  padding-top: 40px;
-  border-top: 1px solid var(--line);
+  padding-top: 0;
 }
 
 .additional-project .project-info {
@@ -2091,25 +1995,34 @@ summary {
 }
 
 
-.experience-section {
-  padding-block: 20px 130px;
+.background-row:last-child {
+  padding-bottom: 0;
 }
 
 .background-row {
-  display: grid;
-  grid-template-columns: 1fr 1.85fr;
-  gap: 48px;
   padding-block: 40px;
   border-top: 1px solid var(--line);
 }
 
 .background-meta {
   display: flex;
+  padding-inline-start: calc(var(--skill-number-width) + var(--skill-label-gap));
   flex-direction: column;
   gap: 10px;
-  padding-top: 8px;
+  align-self: center;
   font-size: 11px;
   line-height: 1.6;
+}
+
+.background-meta > p:first-child {
+  font-size: 13px;
+}
+
+@media (min-width: 721px) {
+  .background-meta {
+    translate: 0 -12px;
+  }
+
 }
 
 .background-content {
@@ -2131,10 +2044,13 @@ summary {
   letter-spacing: -0.025em;
 }
 
+.background-row[aria-labelledby="role-title"] .background-description {
+  max-width: 65ch;
+}
+
 .background-description {
   display: grid;
   gap: 14px;
-  max-width: 65ch;
   margin-top: 22px;
   color: var(--muted);
   font-size: 15px;
@@ -2142,15 +2058,6 @@ summary {
 }
 
 @media (max-width: 720px) {
-  .additional-project {
-    margin-top: 44px;
-    padding-top: 28px;
-  }
-
-  .experience-section {
-    padding-block: 12px 80px;
-  }
-
   .background-row {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -2161,15 +2068,18 @@ summary {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 12px 24px;
-    padding-top: 0;
   }
 }
 
 
 /* Skyline content in the Orbit layout. */
-.background-logo { width: 52px; height: 52px; object-fit: contain; }
-.github-section { padding-bottom: clamp(56px, 9vw, 130px); }
-.github-panel { margin-top: 28px; }
+.github-panel { margin-top: 28px; container-type: inline-size; }
+/* The first square starts 27 units into the 663-unit chart. */
+.github-panel > .text-link { margin-inline-start: calc(100% * 27 / 663); }
+@container (width < 663px) {
+  /* On phones the chart opens at the right edge, with columns 12px apart. */
+  .github-panel > .text-link { margin-inline-start: mod(100%, 12px); }
+}
 .github-panel h2 { font-size: clamp(36px, 5.4vw, 76px); font-weight: 500; letter-spacing: -.06em; }
 .github-description { margin-top: 16px; color: var(--muted); line-height: 1.8; }
 .github-chart-wrap { overflow-x: auto; margin-top: 28px; }
