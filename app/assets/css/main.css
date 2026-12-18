@@ -2081,7 +2081,6 @@ main > section + section,
   .github-panel > .text-link { margin-inline-start: mod(100%, 12px); }
 }
 .github-panel h2 { font-size: clamp(36px, 5.4vw, 76px); font-weight: 500; letter-spacing: -.06em; }
-.github-description { margin-top: 16px; color: var(--muted); line-height: 1.8; }
 .github-chart-wrap { overflow-x: auto; margin-top: 28px; }
 .github-chart { width: 100%; min-width: 663px; height: auto; filter: grayscale(1) brightness(.89); }
 :root:not(.light) .github-chart { filter: grayscale(1) brightness(.82) invert(1); }

@@ -346,14 +346,12 @@ onBeforeUnmount(() => {
       <section class="github-section page-width" aria-labelledby="github-title">
         <p class="eyebrow">04 / Open source</p>
         <div class="github-panel">
-          <div class="github-panel-heading">
-            <div>
-              <h2 id="github-title">
-                GitHub<br />
-                <span class="muted">activity.</span>
-              </h2>
-              <p class="github-description">A snapshot of my public contributions over the past year.</p>
-            </div>
+          <div class="section-heading-bottom">
+            <h2 id="github-title">
+              GitHub<br />
+              <span class="muted">activity.</span>
+            </h2>
+            <p>A snapshot of my public contributions over the past year.</p>
           </div>
           <div ref="githubChartViewport" class="github-chart-wrap" tabindex="0" role="region" aria-label="GitHub contributions, scroll horizontally to see earlier months">
             <img class="github-chart" :src="chartSource" loading="lazy" alt="GitHub contribution activity for Laurenceonly over the past year" width="663" height="104" @load="showRecentGitHubActivity" />
@@ -370,7 +368,8 @@ onBeforeUnmount(() => {
         <div>
           <p class="eyebrow">05 / Contact</p>
           <h2 id="contact-title">
-            Let's <span class="muted">connect.</span>
+            Let's<br />
+            <span class="muted">connect.</span>
           </h2>
 
           <div class="contact-columns">
