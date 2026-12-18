@@ -348,7 +348,10 @@ onBeforeUnmount(() => {
         <div class="github-panel">
           <div class="github-panel-heading">
             <div>
-              <h2 id="github-title">GitHub activity</h2>
+              <h2 id="github-title">
+                GitHub<br />
+                <span class="muted">activity.</span>
+              </h2>
               <p class="github-description">A snapshot of my public contributions over the past year.</p>
             </div>
           </div>
