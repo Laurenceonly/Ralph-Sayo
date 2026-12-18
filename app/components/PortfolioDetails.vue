@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
       =================================== -->
 
       <section class="github-section page-width" aria-labelledby="github-title">
-        <p class="eyebrow">04 / Open source</p>
+        <p class="eyebrow">04 / Contributions</p>
         <div class="github-panel">
           <div class="section-heading-bottom">
             <h2 id="github-title">
