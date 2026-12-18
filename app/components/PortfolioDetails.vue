@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import { techIconUrl, techInitials } from '../techIcons'
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 
-const chartSource = ref('/images/github-activity.svg')
-const githubChartViewport = ref<HTMLElement | null>(null)
-let githubChartResizeObserver: ResizeObserver | undefined
-
-function showRecentGitHubActivity() {
-  const viewport = githubChartViewport.value
-  if (viewport) viewport.scrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth)
-}
 const skillGroups = [
   {
     title: 'Web development',
@@ -91,6 +83,26 @@ function goToSkill(index: number) {
   rail.scrollTo({
     left: (rail.scrollWidth - rail.clientWidth) * index / Math.max(1, skillGroups.length - 1),
     behavior: reducedMotion ? 'instant' : 'smooth',
+  })
+}
+
+const experienceTitles = ['Technical Staff', 'BS Information Technology'] as const
+const experienceRail = ref<HTMLElement | null>(null)
+const selectedExperience = ref(0)
+
+function syncExperienceRail() {
+  const rail = experienceRail.value
+  if (!rail) return
+  const travel = rail.scrollWidth - rail.clientWidth
+  if (travel > 0) selectedExperience.value = rail.scrollLeft >= travel / 2 ? 1 : 0
+}
+
+function goToExperience(index: number) {
+  const rail = experienceRail.value
+  if (!rail) return
+  rail.scrollTo({
+    left: index === 0 ? 0 : rail.scrollWidth - rail.clientWidth,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   })
 }
 
@@ -177,22 +189,8 @@ async function submitContactForm() {
 
 
 onMounted(() => {
-  // Keep the local snapshot visible until a fresh chart is ready to paint.
-  const liveChart = new Image()
-  liveChart.src = 'https://ghchart.rshah.org/333333/Laurenceonly'
-  liveChart.decode().then(() => {
-    if (githubChartViewport.value) chartSource.value = liveChart.src
-  }).catch(() => { /* The snapshot also works offline. */ })
-  if (githubChartViewport.value) {
-    githubChartResizeObserver = new ResizeObserver(showRecentGitHubActivity)
-    githubChartResizeObserver.observe(githubChartViewport.value)
-    showRecentGitHubActivity()
-  }
 })
 
-onBeforeUnmount(() => {
-  githubChartResizeObserver?.disconnect()
-})
 </script>
 
 <template>
@@ -353,32 +351,52 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <article class="background-row" aria-labelledby="role-title">
-          <div class="background-meta mono muted">
-            <p>September 2026–Present</p>
-            <p>Remote</p>
-          </div>
-          <div class="background-content">
-            <h3 id="role-title">Technical Staff</h3>
-            <p class="background-subtitle">Cruisechef International Academy</p>
-            <div class="background-description">
-              <p>Support the academy's admin dashboard, reservations, automated email workflows, and account troubleshooting for staff and trainees, with 200+ reservations on record.</p>
-              <p>Maintain social media channels and the content calendar, and contribute to planning an in-house trainee account management application.</p>
+        <div
+          id="experience-rail"
+          ref="experienceRail"
+          class="experience-rail"
+          @scroll.passive="syncExperienceRail"
+        >
+          <article class="background-row" aria-labelledby="role-title">
+            <div class="background-meta mono muted">
+              <p>September 2026–Present</p>
+              <p>Remote</p>
             </div>
-          </div>
-        </article>
+            <div class="background-content">
+              <h3 id="role-title">Technical Staff</h3>
+              <p class="background-subtitle">Cruisechef International Academy</p>
+              <div class="background-description">
+                <p>Support the academy's admin dashboard, reservations, automated email workflows, and account troubleshooting for staff and trainees, with 200+ reservations on record.</p>
+                <p>Maintain social media channels and the content calendar, and contribute to planning an in-house trainee account management application.</p>
+              </div>
+            </div>
+          </article>
 
-        <article class="background-row" aria-labelledby="education-title">
-          <div class="background-meta mono muted">
-            <p>Expected June 2027</p>
-            <p>Fourth year</p>
-          </div>
-          <div class="background-content">
-            <h3 id="education-title">BS Information Technology</h3>
-            <p class="background-subtitle">Davao del Norte State College</p>
-            <p class="background-description">Panabo City, Philippines</p>
-          </div>
-        </article>
+          <article class="background-row" aria-labelledby="education-title">
+            <div class="background-meta mono muted">
+              <p>Expected June 2027</p>
+              <p>Fourth year</p>
+            </div>
+            <div class="background-content">
+              <h3 id="education-title">BS Information Technology</h3>
+              <p class="background-subtitle">Davao del Norte State College</p>
+              <p class="background-description">Panabo City, Philippines</p>
+            </div>
+          </article>
+        </div>
+        <div class="project-switcher" role="group" aria-label="Switch experience or education entry">
+          <button
+            v-for="(title, index) in experienceTitles"
+            :key="title"
+            type="button"
+            aria-controls="experience-rail"
+            :aria-label="'Show ' + title"
+            :aria-current="selectedExperience === index ? 'true' : undefined"
+            @click="goToExperience(index)"
+          >
+            <span aria-hidden="true" />
+          </button>
+        </div>
       </section>
 
       <!-- ==================================
@@ -392,11 +410,8 @@ onBeforeUnmount(() => {
             <h2 id="github-title">
               GitHub <span class="muted">activity.</span>
             </h2>
-            <p>A snapshot of my public contributions over the past year.</p>
           </div>
-          <div ref="githubChartViewport" class="github-chart-wrap" tabindex="0" role="region" aria-label="GitHub contributions, scroll horizontally to see earlier months">
-            <img class="github-chart" :src="chartSource" loading="lazy" alt="GitHub contribution activity for Laurenceonly over the past year" width="663" height="104" @load="showRecentGitHubActivity" />
-          </div>
+          <ContributionCalendar />
           <a class="text-link" href="https://github.com/Laurenceonly" target="_blank" rel="noopener noreferrer">View GitHub profile</a>
         </div>
       </section>

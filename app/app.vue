@@ -212,7 +212,7 @@ function observeScrollReveals() {
   const targets = siteRoot.value.querySelectorAll([
     '#work .section-heading', '.project-grid',
     '#skills > .section-heading > .eyebrow', '#skills-title', '.skill-menu', '.skill-panel', '.credential-item',
-    '#experience .section-heading', '.background-row',
+    '#experience .section-heading', '.experience-rail', '.background-row',
     '.github-section > .eyebrow', '.github-panel',
     '#contact .eyebrow', '#contact-title', '.contact-form', '.social-links-row',
   ].join(','))
@@ -335,7 +335,7 @@ onMounted(() => {
           </p>
           <h1 id="hero-title" class="hero-title" aria-label="Ralph Laurence Sayo">
             <span class="hero-line" aria-hidden="true">RALPH</span>
-            <span class="hero-line second-line" aria-hidden="true">LAURENCE<span class="accent">.</span></span>
+            <span class="hero-line second-line" aria-hidden="true">LAURENCE</span>
           </h1>
         </div>
 

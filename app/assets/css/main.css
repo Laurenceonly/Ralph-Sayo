@@ -988,8 +988,20 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   color: var(--text);
 }
 
-.skill-option.is-active > .mono {
-  color: var(--accent);
+.skill-option > .mono {
+  color: #aaa;
+}
+
+.skill-option:is(.is-active, :hover) > .mono {
+  color: #eee;
+}
+
+:root.light .skill-option > .mono {
+  color: #666;
+}
+
+:root.light .skill-option:is(.is-active, :hover) > .mono {
+  color: #242424;
 }
 
 .skill-panel {
@@ -1015,15 +1027,16 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   z-index: -1;
   top: -30px;
   right: 8px;
-  color: var(--text);
+  color: #1a1a1a;
   font-family: var(--display);
   font-size: 220px;
   line-height: 1;
   font-weight: 700;
   letter-spacing: -0.09em;
-  opacity: 0.045;
   pointer-events: none;
 }
+
+:root.light .skill-watermark { color: #f5f5f5; }
 
 .skill-panel-content.is-active {
   visibility: visible;
@@ -1224,20 +1237,6 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   position: relative;
   isolation: isolate;
   padding-bottom: 90px;
-}
-
-.contact-section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(
-      ellipse at 80% 100%,
-      color-mix(in srgb, var(--accent-glow) 10%, transparent),
-      transparent 65%
-    );
-  pointer-events: none;
 }
 
 .contact-section h2 {
@@ -1523,22 +1522,12 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: theme-reveal 650ms var(--ease-out) both;
+  animation: theme-crossfade 200ms var(--ease-out) both;
 }
 
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(
-      0 at var(--theme-x, 95%) var(--theme-y, 40px)
-    );
-  }
-
-  to {
-    clip-path: circle(
-      var(--theme-radius, 150vmax)
-      at var(--theme-x, 95%) var(--theme-y, 40px)
-    );
-  }
+@keyframes theme-crossfade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ========================================
@@ -2010,6 +1999,15 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   margin-top: 0;
 }
 
+@media (min-width: 721px) {
+  /* Desktop keeps each original row as its own reveal target. */
+  #experience-rail {
+    display: contents;
+    opacity: 1;
+    transition: none;
+  }
+}
+
 .background-row:last-child {
   padding-bottom: 0;
 }
@@ -2073,10 +2071,28 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 }
 
 @media (max-width: 720px) {
-  .background-row {
-    grid-template-columns: 1fr;
+  .experience-rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .experience-rail .background-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
     gap: 22px;
-    padding-block: 28px;
+    padding: 20px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    scroll-snap-align: center;
+    /* The mobile rail reveals as one unit; swiping must not dim its text. */
+    --scroll-reveal-start: 1;
   }
 
   .background-content h3,
@@ -2116,7 +2132,7 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 @media (max-width: 720px) {
   .form-input { font-size: 16px; }
   .social-links-row svg { width: 44px; height: 44px; }
-  .github-chart-wrap + .text-link {
+  :is(.github-chart-wrap, .contribution-day-detail) + .text-link {
     display: flex;
     width: fit-content;
     margin-inline: auto;
@@ -2139,7 +2155,7 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #main {
+  :root:not([data-portfolio-resumed]) #main {
     animation: hero-soft-entry 850ms var(--ease-out);
   }
 
@@ -2156,7 +2172,7 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   }
 
   [data-scroll-reveal][data-scroll-reveal-pending]:not(:focus-within) {
-    opacity: 0.5;
+    opacity: var(--scroll-reveal-start, 0.5);
     transition: none;
   }
 
@@ -2168,3 +2184,25 @@ html:has(.project-dialog[open]) { overflow: hidden; }
     transition: none;
   }
 }
+
+/* Dark panels keep their outlines without a separate fill. */
+:root:not(.light) :is(.credential-list, .credential-item, .contact-form) {
+  background: transparent;
+}
+
+:root:not(.light) .credential-list {
+  gap: 0;
+}
+
+:root:not(.light) .credential-item + .credential-item {
+  border-top: 1px solid var(--line);
+}
+
+.github-chart-interactive { display: block; }
+.github-chart-interactive [data-day] { cursor: pointer; }
+.github-chart-interactive [data-day]:is(.is-selected, :focus-visible, :hover) {
+  stroke: #333;
+  stroke-width: 1.5px;
+  outline: none;
+}
+.contribution-day-detail { margin: 8px 0 0; font-size: 12px; text-align: center; }
