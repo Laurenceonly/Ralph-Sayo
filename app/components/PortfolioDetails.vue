@@ -348,8 +348,7 @@ onBeforeUnmount(() => {
         <div class="github-panel">
           <div class="section-heading-bottom">
             <h2 id="github-title">
-              GitHub<br />
-              <span class="muted">activity.</span>
+              GitHub <span class="muted">activity.</span>
             </h2>
             <p>A snapshot of my public contributions over the past year.</p>
           </div>
@@ -368,8 +367,7 @@ onBeforeUnmount(() => {
         <div>
           <p class="eyebrow">05 / Contact</p>
           <h2 id="contact-title">
-            Let's<br />
-            <span class="muted">connect.</span>
+            Let's <span class="muted">connect.</span>
           </h2>
 
           <div class="contact-columns">
